@@ -3,7 +3,7 @@
     "id": "pigcannonfix",
     "version": "${version}",
     "name": "Pig Cannon Fix",
-    "description": "Restores snapshot 9 lazy chunk mob pickup behavior.",
+    "description": "Restores lazy-chunk pig cannon pickup, tracking, and acceleration.",
     "authors": [
         "Selestor"
     ],
@@ -17,8 +17,8 @@
         "pigcannonfix.mixins.json"
     ],
     "depends": {
-        "fabricloader": ">=0.19.5",
-        "minecraft": "~26.3",
+        "fabricloader": ">=0.20.1",
+        "minecraft": "~26.4",
         "java": ">=25"
     }
 }

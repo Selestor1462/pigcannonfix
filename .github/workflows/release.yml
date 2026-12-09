@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -30,6 +32,16 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew clean build
 
+      - name: Read release notes from the tag
+        id: notes
+        run: |
+          if [ "$(git cat-file -t "refs/tags/$GITHUB_REF_NAME")" = tag ]; then
+            git cat-file tag "refs/tags/$GITHUB_REF_NAME" | sed '1,/^$/d' > "$RUNNER_TEMP/release-notes.md"
+            echo 'custom=true' >> "$GITHUB_OUTPUT"
+          else
+            : > "$RUNNER_TEMP/release-notes.md"
+          fi
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -37,7 +49,8 @@ jobs:
           tag_name: ${{ github.ref_name }}
           draft: false
           prerelease: false
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/release-notes.md
+          generate_release_notes: ${{ steps.notes.outputs.custom != 'true' }}
           files: |
             build/libs/pigcannonfix-*.jar
             !build/libs/*-sources.jar

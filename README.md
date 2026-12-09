@@ -1,32 +1,31 @@
 # Pig Cannon Fix
 
-A lightweight Fabric mod for Minecraft 26.3 that restores the pre-snapshot-10 entity behavior, allowing minecarts and vehicles to pick up mobs located across borders in lazy chunks.
+A lightweight server-side Fabric mod that restores lazy-chunk pig cannons on Minecraft 26.4.
 
 ## Overview
 
-In snapshot 26.3-snapshot-10, modifications to entity chunk interaction checks unintentionally prevented minecarts from mounting entities across chunk borders if the target mob was resting in a non-entity-ticking (lazy) chunk. 
+Boats and rideable minecarts can pick up pigs across the border of a non-entity-ticking (lazy) chunk. Pigs displaced from their seats can accumulate boat pushes and TNT knockback while still linked to a vehicle in a lazy chunk.
+
+The server sends linked pigs’ positions when players start tracking them and as they move. A displaced pig that is the vehicle’s only passenger appears at its actual position without a chunk reload.
 
 ## Requirements
 
-- Minecraft **26.3**
-- Fabric Loader **>=0.19.5**
+- Minecraft **26.4**
+- Fabric Loader **>=0.20.1**
 - Java **25**
 
 ## Installation
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.3.
-2. Download the latest `pigcannonfix-x.x.x.jar` from the releases page.
-3. Place the `.jar` into your Minecraft instance's `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.4.
+2. Place the 26.4 mod JAR in the server's `mods` folder. For singleplayer, use the instance's `mods` folder.
 
 ## Building from Source
 
-To compile the mod yourself:
+From a checkout of the repository:
 
 ```bash
-# Clone the repository
-git clone https://github.com/Selestor1462/pigcannonfix.git
-cd pigcannonfix
-
-# Build the mod
 ./gradlew clean build    # On macOS/Linux
 .\gradlew clean build    # On Windows
+```
+
+The mod JAR is written to `build/libs/`.
