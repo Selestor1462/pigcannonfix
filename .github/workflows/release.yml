@@ -30,7 +30,14 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew clean build
+        id: build
+        run: |
+          ./gradlew clean build
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          jar="$RUNNER_TEMP/pigcannonfix-fabric-$version-mc$minecraft.jar"
+          cp "build/libs/pigcannonfix-$version.jar" "$jar"
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
 
       - name: Read release notes from the tag
         id: notes
@@ -51,6 +58,4 @@ jobs:
           prerelease: false
           body_path: ${{ runner.temp }}/release-notes.md
           generate_release_notes: ${{ steps.notes.outputs.custom != 'true' }}
-          files: |
-            build/libs/pigcannonfix-*.jar
-            !build/libs/*-sources.jar
+          files: ${{ steps.build.outputs.jar }}
