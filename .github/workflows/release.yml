@@ -34,7 +34,15 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew clean build
+        id: build
+        run: |
+          ./gradlew clean build
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          jar="$RUNNER_TEMP/pigcannonfix-fabric-$version-mc$minecraft.jar"
+          cp "build/libs/pigcannonfix-$version.jar" "$jar"
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         if: github.event_name == 'push'
@@ -45,18 +53,15 @@ jobs:
           draft: false
           prerelease: false
           generate_release_notes: true
-          files: |
-            build/libs/pigcannonfix-*.jar
-            !build/libs/*-sources.jar
+          files: ${{ steps.build.outputs.jar }}
 
       - name: Attach Minecraft 26.3 jar
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          MOD_VERSION: ${{ steps.build.outputs.version }}
+          RELEASE_JAR: ${{ steps.build.outputs.jar }}
         run: |
-          version=$(sed -n 's/^version=//p' gradle.properties)
-          test "$RELEASE_TAG" = "v$version"
-          jar="$RUNNER_TEMP/pigcannonfix-fabric-$version-mc26.3.jar"
-          cp "build/libs/pigcannonfix-$version.jar" "$jar"
-          gh release upload "$RELEASE_TAG" "$jar" --repo "$GITHUB_REPOSITORY"
+          test "$RELEASE_TAG" = "v$MOD_VERSION"
+          gh release upload "$RELEASE_TAG" "$RELEASE_JAR" --repo "$GITHUB_REPOSITORY"
