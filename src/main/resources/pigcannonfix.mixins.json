@@ -2,9 +2,14 @@
   "required": true,
   "package": "net.Selestor.PigCannonFix.mixin",
   "compatibilityLevel": "JAVA_25",
-  "refmap": "pigcannonfix-refmap.json",
   "mixins": [
-    "LivingEntityLazyPickupMixin"
+    "BoatMixin",
+    "ChunkMapMixin",
+    "EntityMixin",
+    "EntitySelectorMixin",
+    "PassengerPacketMixin",
+    "ServerEntityMixin",
+    "TrackedEntityAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

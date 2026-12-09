@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*' # Triggers on tags like v1.0.0, v1.0.1, etc.
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to attach the Minecraft 26.3 jar to
+        required: true
+        type: string
 
 jobs:
   build:
@@ -31,6 +37,7 @@ jobs:
         run: ./gradlew clean build
 
       - name: Create GitHub Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           name: Pig Cannon Fix ${{ github.ref_name }}
@@ -41,3 +48,15 @@ jobs:
           files: |
             build/libs/pigcannonfix-*.jar
             !build/libs/*-sources.jar
+
+      - name: Attach Minecraft 26.3 jar
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          test "$RELEASE_TAG" = "v$version"
+          jar="$RUNNER_TEMP/pigcannonfix-fabric-$version-mc26.3.jar"
+          cp "build/libs/pigcannonfix-$version.jar" "$jar"
+          gh release upload "$RELEASE_TAG" "$jar" --repo "$GITHUB_REPOSITORY"

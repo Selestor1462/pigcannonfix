@@ -3,7 +3,7 @@
     "id": "pigcannonfix",
     "version": "${version}",
     "name": "Pig Cannon Fix",
-    "description": "Restores snapshot 9 lazy chunk mob pickup behavior.",
+    "description": "Restores lazy-chunk pig cannon pickup and tracking.",
     "authors": [
         "Selestor"
     ],
